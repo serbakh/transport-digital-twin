@@ -53,7 +53,7 @@ def summarize():
         mean_shortfall_t=("shortfall", "mean")).reset_index()
     detail["miss_pct"] = 100 * detail.misses / detail.trials
     detail.to_csv(OUT / "by_condition.csv", index=False, float_format="%.6f")
-    # Усі 12 поєднань умов мають однакову вагу. Середня кількість автомобілів
+    # Усі 12 поєднань умов мають однакову вагу. Середня кількість самоскидів
     # характеризує набір рішень і може бути дробовою. Для кожної окремої доби
     # кількість техніки ціла. Зберігаємо також найбільшу частоту невиконання
     # серед окремих поєднань умов, щоб загальне середнє не приховало проблемний випадок.
@@ -71,7 +71,7 @@ def summarize():
 
 
 def chart(report):
-    """Зіставлення частоти невиконання плану та потреби в автомобілях."""
+    """Зіставлення частоти невиконання плану та потреби в самоскидах."""
     configure()
     fig, axes = plt.subplots(2, 1, figsize=(8.6, 6.0))
     fig.subplots_adjust(hspace=.55)
@@ -85,7 +85,7 @@ def chart(report):
             labels = [f"{x:.2f}".replace(".", ",") if x else "0" for x in part[field]]
             ax.bar_label(bars, labels=labels, padding=3, fontsize=10)
     for ax, title, top in zip(axes, ("Частота невиконання добового плану, %",
-                                     "Середня кількість автомобілів за 12 поєднань умов, од."), (11, 12)):
+                                     "Середня кількість самоскидів за 12 поєднань умов, од."), (11, 12)):
         ax.set_title(title, loc="left", fontsize=12, weight="bold", pad=8)
         ax.set(xticks=range(6), ylim=(0, top), xlabel="Прогнозний запас, %")
         ax.grid(axis="y")

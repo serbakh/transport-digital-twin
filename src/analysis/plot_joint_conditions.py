@@ -50,13 +50,13 @@ def differences(data):
         ax.spines[["right", "top"]].set_visible(False)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=4,
                title="Верхня межа додаткової дорожньої затримки", frameon=False)
-    axes[-1].set_xlabel("Кількість автомобілів, од.")
+    axes[-1].set_xlabel("Кількість самоскидів, од.")
     fig.supylabel("Зміна добового тоннажу порівняно з базовими умовами, т", x=.012, fontsize=11)
     save(fig, "tonnage_change")
 
 
 def plan_grid(data):
-    """Порівняння дев’яти й десяти автомобілів відносно плану 4000 т."""
+    """Порівняння дев’яти й десяти самоскидів відносно плану 4000 т."""
     fig, axes = plt.subplots(2, 1, figsize=(7.8, 5.85))
     fig.subplots_adjust(left=.165, right=.965, top=.84, bottom=.095, hspace=.45)
     cmap = LinearSegmentedColormap.from_list("margin", ["#b33917", "#fffaf3", "#006b72"])
@@ -68,7 +68,7 @@ def plan_grid(data):
         # У клітинці показано різницю між змодельованим тоннажем і добовим планом.
         matrix = [[round(data[n, s, r] - PLAN, 1) for r in ROAD] for s in SCALE]
         ax.imshow(matrix, cmap=cmap, norm=CenteredNorm(halfrange=span), aspect="auto")
-        ax.set_title(f"{n} автомобілів", loc="left", weight="bold", fontsize=12)
+        ax.set_title(f"{n} самоскидів", loc="left", weight="bold", fontsize=12)
         ax.set_xticks(range(4), [f"{r} %" for r in ROAD])
         ax.set_yticks(range(3), [f"{s} %" for s in SCALE])
         ax.tick_params(length=0, pad=6)
