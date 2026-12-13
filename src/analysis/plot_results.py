@@ -1,58 +1,11 @@
-"""
-Побудова аналітичних графіків за результатами
-дискретно-подієвого моделювання транспортно-експедиторського процесу.
-
-Файл формує компактний набір графіків, придатних для використання
-у статті та для аналізу результатів цифрового двійника.
-
-Графіки:
-1. Добовий тоннаж залежно від кількості самоскидів.
-2. Середній час очікування за основними операціями.
-3. Завантаженість виробничих ресурсів.
-4. Вплив зовнішнього навантаження вагової на продуктивність.
-5. Вплив дорожніх затримок на продуктивність.
-"""
-
-from pathlib import Path
-
-import matplotlib
-
-# Неінтерактивний backend дозволяє зберігати графіки
-# у середовищах без графічного інтерфейсу.
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt
+"""Графіки добової перевалки та якості прогнозування."""
 import pandas as pd
 
+from plot_style import ROOT, TON_LABEL, TRUCKS, configure, plt, save, truck_axes
 
-
-# -----------------------------------------------------------------------------
-# 1. Шляхи до вхідних даних і результатів
-# -----------------------------------------------------------------------------
-
-DATA_PATH = Path("data/synthetic/scenario_summary.csv")
-PLOT_DIR = Path("data/plots")
-
-# Папка для графіків створюється автоматично,
-# якщо вона ще не існує.
-PLOT_DIR.mkdir(parents=True, exist_ok=True)
-
-#Розміри графіків
-CM = 1 / 2.54
-FIG_W, FIG_H = 16 * CM, 6 * CM  # 16×5 см
-
-plt.rcParams.update({
-    "font.size": 8,
-    "axes.titlesize": 9,
-    "axes.labelsize": 8,
-    "xtick.labelsize": 7,
-    "ytick.labelsize": 7,
-})
-# -----------------------------------------------------------------------------
-# 2. Базові умови для порівняльних графіків
-#
-# Значення можна змінювати для аналізу іншої конфігурації.
-# -----------------------------------------------------------------------------
+DATA_PATH = ROOT / "data/synthetic/scenario_summary.csv"
+PLOT_DIR = ROOT / "data/plots"
+ML_DIR = ROOT / "data/ml"
 
 BASE_NUMBER_OF_LOADERS = 2
 BASE_UNLOAD_POINTS = 2
@@ -118,345 +71,77 @@ if missing_values > 0:
 # 4. Допоміжні функції
 # -----------------------------------------------------------------------------
 
-def save_plot(file_name):
-    """
-    Зберігає поточний графік у папку результатів
-    та закриває фігуру.
-    """
 
-    output_path = PLOT_DIR / file_name
-
-    plt.tight_layout()
-    plt.savefig(
-        output_path,
-        dpi=300,
-        bbox_inches="tight",
-    )
-    plt.close()
-
-    return output_path
-
-
-def require_non_empty(dataframe, description):
-    """
-    Перевіряє, чи містить вибірка записи
-    для побудови конкретного графіка.
-    """
-
-    if dataframe.empty:
-        raise ValueError(
-            f"Не знайдено даних для побудови графіка: {description}"
-        )
-
-
-generated_files = []
-
-# -----------------------------------------------------------------------------
-# 5. Графік 1. Добовий тоннаж залежно від кількості самоскидів
-# -----------------------------------------------------------------------------
-
-productivity_df = df[
-    (df["number_of_loaders"] == BASE_NUMBER_OF_LOADERS)
-    & (df["external_scale_load"] == BASE_EXTERNAL_SCALE_LOAD)
-    & (df["road_delay_percent"] == BASE_ROAD_DELAY_PERCENT)
-].copy()
-
-require_non_empty(
-    productivity_df,
-    "добовий тоннаж залежно від кількості самоскидів",
-)
-
-plt.figure(figsize=(FIG_W, FIG_H))
-
-for unload_points in sorted(
-    productivity_df["unload_points"].unique()
-):
-    subset = productivity_df[
-        productivity_df["unload_points"] == unload_points
-    ].sort_values("number_of_trucks")
-
-    unload_label = {
-        1: "1 точка розвантаження",
-        2: "2 точки розвантаження",
-        3: "3 точки розвантаження",
-    }.get(
-        unload_points,
-        f"{unload_points} точок розвантаження",
-    )
-
-    plt.plot(
-        subset["number_of_trucks"],
-        subset["total_tons"],
-        marker="o",
-        markersize=4,
-        label=unload_label,
-    )
-
-
-plt.xlabel("Кількість самоскидів, од.")
-plt.ylabel("Добовий тоннаж, т")
-plt.grid(True)
-
-plt.legend(
-    title="Кількість точок розвантаження",
-    loc="center right",
-    fontsize=7,
-    title_fontsize=7,
-)
-
-generated_files.append(
-    save_plot("01_productivity_by_trucks.png")
-)
-
-# -----------------------------------------------------------------------------
-# 6. Графік 2. Середній час очікування за основними операціями
-# -----------------------------------------------------------------------------
-
-wait_df = df[
-    (df["number_of_loaders"] == BASE_NUMBER_OF_LOADERS)
-    & (df["unload_points"] == BASE_UNLOAD_POINTS)
-    & (df["external_scale_load"] == BASE_EXTERNAL_SCALE_LOAD)
-    & (df["road_delay_percent"] == BASE_ROAD_DELAY_PERCENT)
-].sort_values("number_of_trucks")
-
-require_non_empty(
-    wait_df,
-    "середній час очікування за операціями",
-)
-
-plt.figure(figsize=(FIG_W, FIG_H))
-
-wait_columns = {
-    "avg_wait_tare": "Тарування",
-    "avg_wait_loader": "Навантаження",
-    "avg_wait_gross": "Зважування брутто",
-    "avg_wait_unload": "Розвантаження",
-}
-
-for column, label in wait_columns.items():
-    plt.plot(
-        wait_df["number_of_trucks"],
-        wait_df[column],
-        marker="o",
-        markersize=4,
-        label=label,
-    )
-
-
-plt.xlabel("Кількість самоскидів, од.")
-plt.ylabel("Середній час очікування, хв")
-plt.grid(True)
-plt.legend(
-    loc="upper left",
-    fontsize=7,
-)
-
-generated_files.append(
-    save_plot("02_average_waiting_times.png")
-)
-
-
-# -----------------------------------------------------------------------------
-# 7. Графік 3. Завантаженість виробничих ресурсів
-# -----------------------------------------------------------------------------
-
-utilization_df = df[
-    (df["number_of_loaders"] == BASE_NUMBER_OF_LOADERS)
-    & (df["unload_points"] == BASE_UNLOAD_POINTS)
-    & (df["external_scale_load"] == BASE_EXTERNAL_SCALE_LOAD)
-    & (df["road_delay_percent"] == BASE_ROAD_DELAY_PERCENT)
-].sort_values("number_of_trucks")
-
-require_non_empty(
-    utilization_df,
-    "завантаженість виробничих ресурсів",
-)
-
-plt.figure(figsize=(FIG_W, FIG_H))
-
-utilization_columns = {
-    "loader_utilization": "Мехлопати",
-    "scale_utilization": "Вагова",
-    "unload_utilization": "Розвантаження",
-}
-
-for column, label in utilization_columns.items():
-    plt.plot(
-        utilization_df["number_of_trucks"],
-        utilization_df[column],
-        marker="o",
-        markersize=4,
-        label=label,
-    )
-
-
-plt.xlabel("Кількість самоскидів, од.")
-plt.ylabel("Завантаженість ресурсу, %")
-plt.grid(True)
-plt.legend(
-    loc="lower right",
-    fontsize=7,
-)
-
-generated_files.append(
-    save_plot("03_resource_utilization.png")
-)
-
-
-# -----------------------------------------------------------------------------
-# 8. Графік 4. Вплив зовнішнього навантаження вагової
-# -----------------------------------------------------------------------------
-
-scale_load_df = df[
-    (df["number_of_loaders"] == BASE_NUMBER_OF_LOADERS)
-    & (df["unload_points"] == BASE_UNLOAD_POINTS)
-    & (df["road_delay_percent"] == BASE_ROAD_DELAY_PERCENT)
-].copy()
-
-require_non_empty(
-    scale_load_df,
-    "вплив зовнішнього навантаження вагової",
-)
-
-plt.figure(figsize=(FIG_W, FIG_H))
-
-for external_scale_load in sorted(
-    scale_load_df["external_scale_load"].unique()
-):
-    subset = scale_load_df[
-        scale_load_df["external_scale_load"]
-        == external_scale_load
-    ].sort_values("number_of_trucks")
-
-    plt.plot(
-        subset["number_of_trucks"],
-        subset["total_tons"],
-        marker="o",
-        markersize=3,
-        label=f"{external_scale_load}%",
-    )
-
-
-plt.xlabel("Кількість самоскидів, од.")
-plt.ylabel("Добовий тоннаж, т")
-plt.grid(True)
-plt.legend(
-    title="Зовнішнє навантаження",
-    loc="lower right",
-    fontsize=7,
-    title_fontsize=7,
-)
-
-generated_files.append(
-    save_plot("04_external_scale_load_effect.png")
-)
-
-
-# -----------------------------------------------------------------------------
-# 9. Графік 5. Вплив дорожніх затримок
-# -----------------------------------------------------------------------------
-
-road_delay_df = df[
-    (df["number_of_loaders"] == BASE_NUMBER_OF_LOADERS)
-    & (df["unload_points"] == BASE_UNLOAD_POINTS)
-    & (
-        df["external_scale_load"]
-        == BASE_EXTERNAL_SCALE_LOAD
-    )
-].copy()
-
-require_non_empty(
-    road_delay_df,
-    "вплив дорожніх затримок",
-)
-
-plt.figure(figsize=(FIG_W, FIG_H))
-
-for road_delay_percent in sorted(
-    road_delay_df["road_delay_percent"].unique()
-):
-    subset = road_delay_df[
-        road_delay_df["road_delay_percent"]
-        == road_delay_percent
-    ].sort_values("number_of_trucks")
-
-    plt.plot(
-        subset["number_of_trucks"],
-        subset["total_tons"],
-        marker="o",
-        markersize=4,
-        label=f"до {road_delay_percent}%",
-    )
-
-
-plt.xlabel("Кількість самоскидів, од.")
-plt.ylabel("Добовий тоннаж, т")
-plt.grid(True)
-plt.legend(
-    title="Дорожня затримка",
-    loc="lower right",
-    fontsize=7,
-    title_fontsize=7,
-)
-
-generated_files.append(
-    save_plot("05_road_delay_effect.png")
-)
-
-# -----------------------------------------------------------------------------
-# 10. Графіки впливу обсягу синтетичних даних на якість моделей
-# -----------------------------------------------------------------------------
-
-ML_DIR = Path("data/ml")
-
-learning_df = pd.read_csv(ML_DIR / "ml_learning_curve.csv")
-
-require_non_empty(learning_df, "вплив обсягу синтетичних даних")
-
-plt.figure(figsize=(8 * CM, 5 * CM))
-plt.plot(
-    learning_df["sample_size"],
-    learning_df["mae_total_tons"],
-    marker="o",
-    markersize=4,
-)
-plt.xlabel("Кількість сценаріїв у навчальній вибірці, од.")
-plt.ylabel("MAE прогнозу тоннажу, т")
-plt.grid(True)
-plt.tight_layout()
-plt.savefig(ML_DIR / "ml_learning_mae.png", dpi=300, bbox_inches="tight")
-plt.close()
-generated_files.append(ML_DIR / "ml_learning_mae.png")
-
-plt.figure(figsize=(8 * CM, 5 * CM))
-plt.plot(
-    learning_df["sample_size"],
-    learning_df["accuracy_bottleneck"],
-    marker="o",
-    markersize=4,
-)
-plt.xlabel("Кількість сценаріїв у навчальній вибірці, од.")
-plt.ylabel("Accuracy")
-plt.grid(True)
-plt.tight_layout()
-plt.savefig(ML_DIR / "ml_learning_bottleneck.png", dpi=300, bbox_inches="tight")
-plt.close()
-generated_files.append(ML_DIR / "ml_learning_bottleneck.png")
-
-
-# -----------------------------------------------------------------------------
-# 10. Контрольний індикатор завершення
-# -----------------------------------------------------------------------------
-
-print("=" * 68)
-print("Побудову графіків успішно завершено")
-print("=" * 68)
-print(f"Вхідний файл       : {DATA_PATH}")
-print(f"Папка результатів  : {PLOT_DIR}")
-print(f"Створено графіків  : {len(generated_files)}")
-print("Збережено файли:")
-
-for file_path in generated_files:
-    print(f"  - {file_path}")
-
-print("=" * 68)
+def scenario_lines(name, series, ylabel, limits, title=None):
+    fig, ax = plt.subplots()
+    for label, rows, column in series:
+        rows = rows.sort_values("number_of_trucks")
+        if rows.number_of_trucks.tolist() != list(TRUCKS):
+            raise ValueError(f"{name} {label} requires one row per truck count")
+        ax.plot(rows.number_of_trucks, rows[column], label=label)
+    ax.set_ylim(*limits)
+    truck_axes(ax, ylabel, title)
+    save(fig, PLOT_DIR / name)
+
+
+def simulation_plots():
+    loaders = df[df.number_of_loaders == BASE_NUMBER_OF_LOADERS]
+    base = loaders[(loaders.external_scale_load == BASE_EXTERNAL_SCALE_LOAD)
+                   & (loaders.road_delay_percent == BASE_ROAD_DELAY_PERCENT)]
+    fixed = loaders[loaders.unload_points == BASE_UNLOAD_POINTS]
+    standard = base[base.unload_points == BASE_UNLOAD_POINTS]
+    scenario_lines("01_productivity_by_trucks", [
+        (label, base[base.unload_points == n], "total_tons")
+        for n, label in enumerate(("1 точка розвантаження", "2 точки розвантаження",
+                                   "3 точки розвантаження"), 1)
+    ], TON_LABEL, (1500, 6000))
+    scenario_lines("02_average_waiting_times", [
+        ("Тарування", standard, "avg_wait_tare"),
+        ("Навантаження", standard, "avg_wait_loader"),
+        ("Зважування брутто", standard, "avg_wait_gross"),
+        ("Розвантаження", standard, "avg_wait_unload"),
+    ], "Середній час очікування, хв", (0, 75))
+    scenario_lines("03_resource_utilization", [
+        ("Навантажувальні механізми", standard, "loader_utilization"),
+        ("Вагова", standard, "scale_utilization"),
+        ("Точки розвантаження", standard, "unload_utilization"),
+    ], "Завантаження ресурсів, %", (0, 100))
+    scenario_lines("04_external_scale_load_effect", [
+        (f"{s} %", fixed[(fixed.external_scale_load == s)
+                         & (fixed.road_delay_percent == BASE_ROAD_DELAY_PERCENT)], "total_tons")
+        for s in (0, 5, 50)
+    ], TON_LABEL, (1500, 5500), "Задане зовнішнє навантаження вагової")
+    scenario_lines("05_road_delay_effect", [
+        (f"{r} %", fixed[(fixed.road_delay_percent == r)
+                         & (fixed.external_scale_load == BASE_EXTERNAL_SCALE_LOAD)], "total_tons")
+        for r in (0, 5, 15, 30)
+    ], TON_LABEL, (1500, 5500), "Верхня межа додаткової дорожньої затримки")
+
+
+def learning_plots():
+    data = pd.read_csv(ML_DIR / "ml_learning_curve.csv").sort_values("sample_size")
+    if data.empty or data.sample_size.duplicated().any() or data.isna().any().any():
+        raise ValueError("Invalid learning curve")
+    for field, name, ylabel, limits, precision in [
+        ("mae_total_tons", "ml_learning_mae", "MAE прогнозу тоннажу, т", (0, 150), 2),
+        ("accuracy_bottleneck", "ml_learning_bottleneck", "Частка правильних класифікацій",
+         (0.90, 1.0), 3),
+    ]:
+        fig, ax = plt.subplots(figsize=(8.6, 4.35))
+        ax.plot(data.sample_size, data[field], ms=6)
+        ax.set(xlabel="Кількість сценаріїв у навчальній вибірці", ylabel=ylabel,
+               ylim=limits, xticks=data.sample_size, xlim=(-10, 1060))
+        ax.grid(True)
+        for x, y in zip(data.sample_size, data[field]):
+            dx = 16 if field == "mae_total_tons" and x in (100, 250) else 0
+            if field == "accuracy_bottleneck" and x in (50, 100):
+                dx = -8 if x == 50 else -17
+            ax.annotate(f"{y:.{precision}f}".replace(".", ","), (x, y), xytext=(dx, 9),
+                        textcoords="offset points", ha="center", fontsize=10)
+        save(fig, ML_DIR / name)
+
+
+if __name__ == "__main__":
+    configure()
+    simulation_plots()
+    learning_plots()

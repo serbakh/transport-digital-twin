@@ -1,15 +1,11 @@
 """Joint scale and road scenarios. Run with python src/analysis/plot_joint_conditions.py."""
 import csv
-from pathlib import Path
-
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+from plot_style import ROOT, TRUCKS, configure, plt, save
 from matplotlib.colors import LinearSegmentedColormap, CenteredNorm
 
-ROOT = Path(__file__).resolve().parents[2]
+
 OUT = ROOT / "figures/joint_conditions"
-TRUCKS = range(4, 21)
+
 SCALE = (0, 5, 50)
 ROAD = (0, 5, 15, 30)
 PLAN = 4000
@@ -30,24 +26,17 @@ def read_data():
     return data
 
 
-def save(fig, name):
-    for ext in ("svg", "png"):
-        fig.savefig(OUT / f"{name}.{ext}", dpi=350, metadata={"Date": None})
-    plt.close(fig)
-
-
 def differences(data):
     fig, axes = plt.subplots(3, 1, figsize=(9, 8.2), sharex=True, sharey=True)
     fig.subplots_adjust(left=.115, right=.97, bottom=.08, top=.875, hspace=.36)
     for ax, s in zip(axes, SCALE):
         ax.set_title(f"Задане зовнішнє навантаження вагової {s} %", loc="left", fontsize=11, weight="bold")
-        ax.grid(color="#e0e5ea", lw=.7)
+        ax.grid(True)
         ax.set_axisbelow(True)
         ax.axhline(0, color="#657380", lw=1)
-        for r, color, mark, style in zip(ROAD, ("#243d64", "#00897e", "#9b4b96", "#ce5109"),
-                                         ("o", "s", "^", "D"), ("-", "--", "-.", ":")):
+        for r in ROAD:
             y = [data[n, s, r] - data[n, 0, 0] for n in TRUCKS]
-            ax.plot(TRUCKS, y, color=color, marker=mark, ls=style, lw=1.65, ms=4,
+            ax.plot(TRUCKS, y, lw=1.65, ms=4,
                     label=f"{r} %")
         ax.set(xticks=list(TRUCKS), xlim=(3.7, 20.3), ylim=(-590, 120), yticks=range(-500, 101, 100))
         ax.tick_params(labelsize=9.5)
@@ -56,7 +45,7 @@ def differences(data):
                title="Верхня межа додаткової дорожньої затримки", frameon=False)
     axes[-1].set_xlabel("Кількість автомобілів, од.")
     fig.supylabel("Зміна добового тоннажу порівняно з базовими умовами, т", x=.012, fontsize=11)
-    save(fig, "tonnage_change")
+    save(fig, OUT / "tonnage_change")
 
 
 def plan_grid(data):
@@ -81,11 +70,11 @@ def plan_grid(data):
     fig.text(.5, .925, "«+» перевищення плану, т       «−» недовиконання плану, т", ha="center")
     fig.supylabel("Задане зовнішнє навантаження вагової", fontsize=11, x=.022)
     fig.supxlabel("Верхня межа додаткової дорожньої затримки", fontsize=11, y=.01)
-    save(fig, "plan_margin")
+    save(fig, OUT / "plan_margin")
 
 
 if __name__ == "__main__":
-    plt.rcParams.update({"font.size": 11, "svg.hashsalt": "joint-conditions"})
+    configure()
     OUT.mkdir(parents=True, exist_ok=True)
     data = read_data()
     with (OUT / "scenarios.csv").open("w", encoding="utf-8-sig", newline="") as f:

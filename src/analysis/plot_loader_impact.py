@@ -1,17 +1,9 @@
 """Rebuild the loader comparison from the saved daily simulations."""
 import csv
-from pathlib import Path
+from plot_style import ROOT, TRUCKS, configure, plt, save, truck_axes
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
-
-ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "figures" / "loader_impact"
-TRUCKS = range(4, 21)
-STYLES = {1: ("#166399", "o", "-"), 2: ("#c2530b", "s", "--"),
-          3: ("#14734b", "^", "-.")}
+LOADERS = (1, 2, 3)
 
 
 def read_scenarios():
@@ -25,7 +17,7 @@ def read_scenarios():
             if key in selected:
                 raise ValueError(f"Duplicate scenario {key}")
             selected[key] = row
-    if set(selected) != {(n, l) for n in TRUCKS for l in STYLES}:
+    if set(selected) != {(n, l) for n in TRUCKS for l in LOADERS}:
         raise ValueError("Expected 17 truck counts × 3 loader counts")
     return selected
 
@@ -34,14 +26,11 @@ def plot(rows, field, name, ylabel, detail=False):
     fig = plt.figure(figsize=(8.6, 5.8 if detail else 4.5))
     ax = fig.add_subplot()
     fig.subplots_adjust(left=.115, right=.975, top=.88, bottom=.135 if detail else .17)
-    for count, (color, marker, style) in STYLES.items():
+    for count in LOADERS:
         ax.plot(TRUCKS, [float(rows[n, count][field]) for n in TRUCKS],
-                marker=marker, linestyle=style, color=color, lw=1.8, ms=5,
                 label=f"{count} " + ("механізм" if count == 1 else "механізми"))
-    ax.set(xlabel="Кількість автомобілів, од.", ylabel=ylabel, xticks=list(TRUCKS),
-           xlim=(3.6, 20.4), ylim=(0, 120) if detail else (1500, 5500))
-    ax.legend(loc="lower center", bbox_to_anchor=(.5, 1.01), ncol=3, frameon=False)
-    axes = [ax]
+    truck_axes(ax, ylabel)
+    ax.set_ylim((0, 120) if detail else (1500, 5500))
     if detail:
         small = ax.inset_axes([.09, .53, .45, .37])
         for line in ax.lines[1:]:
@@ -50,19 +39,12 @@ def plot(rows, field, name, ylabel, detail=False):
         small.set_title("2 і 3 механізми, хв", fontsize=10)
         small.set(xticks=list(range(4, 21, 2)), ylim=(0, None), xlim=(3.6, 20.4))
         small.tick_params(labelsize=9)
-        axes.append(small)
-    for panel in axes:
-        panel.grid(color="#d7dee2", lw=.65)
-        panel.set_axisbelow(True)
-        panel.spines[["right", "top"]].set_visible(False)
-        panel.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}".replace(".", ",")))
-    for extension in ("png", "svg"):
-        fig.savefig(OUT / f"{name}.{extension}", dpi=360, metadata={"Date": None})
-    plt.close(fig)
+        small.grid(True)
+    save(fig, OUT / name)
 
 
 if __name__ == "__main__":
-    plt.rcParams.update({"font.size": 11, "svg.hashsalt": "loaders"})
+    configure()
     data = read_scenarios()
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / "scenarios.csv").open("w", encoding="utf-8-sig", newline="") as f:

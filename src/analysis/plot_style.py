@@ -1,0 +1,52 @@
+"""Спільне оформлення графіків другого розділу."""
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
+
+ROOT = Path(__file__).resolve().parents[2]
+COLORS = ["#184e80", "#008275", "#984b94", "#c24b09"]
+TRUCKS = range(4, 21)
+TRUCK_LABEL = "Кількість автомобілів, од."
+TON_LABEL = "Добовий обсяг перевалки, т"
+GRID_COLOR = "#dbe2e8"
+
+
+def configure():
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 11,
+        "figure.figsize": (8.6, 4.7), "figure.facecolor": "white",
+        "text.color": "#172f43", "axes.labelcolor": "#172f43",
+        "axes.labelpad": 7, "axes.edgecolor": "#647787",
+        "axes.spines.top": False, "axes.spines.right": False,
+        "axes.axisbelow": True, "grid.color": GRID_COLOR, "grid.linewidth": .7,
+        "xtick.labelsize": 10, "ytick.labelsize": 10,
+        "xtick.color": "#31485a", "ytick.color": "#31485a",
+        "legend.frameon": False, "legend.columnspacing": 1.4,
+        "lines.linewidth": 1.85, "lines.markersize": 5,
+        "axes.prop_cycle": plt.cycler(color=COLORS, marker=["o", "s", "^", "D"],
+                                      linestyle=["-", "--", "-.", ":"]),
+        "svg.hashsalt": "transport-digital-twin",
+    })
+
+
+def truck_axes(ax, ylabel, title=None):
+    ax.set(xlabel=TRUCK_LABEL, ylabel=ylabel, xticks=list(TRUCKS), xlim=(3.6, 20.4))
+    ax.grid(True)
+    ax.legend(loc="lower center", bbox_to_anchor=(.5, 1.01),
+              ncol=len(ax.lines), title=title, fontsize=10)
+
+
+def save(fig, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    for ax in fig.axes:
+        for panel in [ax, *ax.child_axes]:
+            if not panel.images:
+                panel.yaxis.set_major_formatter(FuncFormatter(
+                    lambda x, _: f"{x:g}".replace(".", ",").replace("-", "−")))
+    for ext in ("png", "svg"):
+        fig.savefig(target.with_suffix("." + ext), dpi=350, metadata={"Date": None},
+                    bbox_inches="tight", pad_inches=.13)
+    plt.close(fig)
