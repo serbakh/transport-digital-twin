@@ -12,9 +12,6 @@ BASE_EXTERNAL_SCALE_LOAD = 0
 BASE_ROAD_DELAY_PERCENT = 0
 
 
-# -----------------------------------------------------------------------------
-# 3. Завантаження та перевірка даних
-# -----------------------------------------------------------------------------
 
 if not DATA_PATH.exists():
     raise FileNotFoundError(
@@ -66,14 +63,14 @@ if missing_values > 0:
     )
 
 
-# -----------------------------------------------------------------------------
-# 4. Допоміжні функції
-# -----------------------------------------------------------------------------
 
 
 def scenario_lines(name, series, ylabel, limits, title=None):
+    """Перевірка повноти кожної серії перед побудовою графіка."""
     fig, ax = plt.subplots()
     for label, rows, column in series:
+        # Після сортування очікуємо рівно по одному рядку на кожний розмір парку.
+        # Пропуск або дублікат порушив би зіставність точок різних кривих.
         rows = rows.sort_values("number_of_trucks")
         if rows.number_of_trucks.tolist() != list(TRUCKS):
             raise ValueError(f"{name} {label} requires one row per truck count")
@@ -84,9 +81,14 @@ def scenario_lines(name, series, ylabel, limits, title=None):
 
 
 def simulation_plots():
+    """П’ять зіставлень результатів добового моделювання."""
+    # У всіх п’яти порівняннях працюють дві мехлопати. Для першого графіка
+    # варіюємо кількість точок розвантаження без додаткових зовнішніх впливів.
     loaders = df[df.number_of_loaders == BASE_NUMBER_OF_LOADERS]
     base = loaders[(loaders.external_scale_load == BASE_EXTERNAL_SCALE_LOAD)
                    & (loaders.road_delay_percent == BASE_ROAD_DELAY_PERCENT)]
+    # Для зовнішніх впливів фіксуємо дві точки розвантаження. Перетин цих
+    # обмежень утворює базову вибірку для графіків очікування та завантаження.
     fixed = loaders[loaders.unload_points == BASE_UNLOAD_POINTS]
     standard = base[base.unload_points == BASE_UNLOAD_POINTS]
     scenario_lines("01_productivity_by_trucks", [
@@ -118,9 +120,12 @@ def simulation_plots():
 
 
 def learning_plots():
+    """Криві навчання за метриками зі збереженої таблиці експерименту."""
     data = pd.read_csv(ML_DIR / "ml_learning_curve.csv").sort_values("sample_size")
     if data.empty or data.sample_size.duplicated().any() or data.isna().any().any():
         raise ValueError("Invalid learning curve")
+    # MAE вимірюється в тоннах, точність класифікації подається часткою.
+    # Зі збільшенням обсягу навчальних даних бажані менша MAE і більша точність.
     for field, name, ylabel, limits, precision in [
         ("mae_total_tons", "ml_learning_mae", "MAE прогнозу тоннажу, т", (0, 150), 2),
         ("accuracy_bottleneck", "ml_learning_bottleneck", "Частка правильних класифікацій",
@@ -132,6 +137,7 @@ def learning_plots():
                ylim=limits, xticks=data.sample_size, xlim=(-10, 1060))
         ax.grid(True)
         for x, y in zip(data.sample_size, data[field]):
+            # Зсуваємо підписи біля крутих ділянок кривої. Координати точок не змінюються.
             dx = 16 if field == "mae_total_tons" and x in (100, 250) else 0
             if field == "accuracy_bottleneck" and x in (50, 100):
                 dx = -8 if x == 50 else -17

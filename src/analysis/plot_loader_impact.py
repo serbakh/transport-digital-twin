@@ -1,4 +1,4 @@
-"""Rebuild the loader comparison from the saved daily simulations."""
+"""Вплив кількості навантажувальних механізмів на тоннаж і час очікування."""
 import csv
 from plot_style import ROOT, TRUCKS, configure, plt, save, truck_axes
 
@@ -7,9 +7,12 @@ LOADERS = (1, 2, 3)
 
 
 def read_scenarios():
+    """Відбір 51 поєднання розміру парку та кількості механізмів."""
     selected = {}
     with (ROOT / "data/synthetic/scenario_summary.csv").open(encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
+            # Для порівнянності залишаємо дві точки розвантаження, нульове зовнішнє
+            # навантаження вагової та відсутність додаткової затримки в дорозі.
             if tuple(float(row[k]) for k in ("unload_points", "external_scale_load",
                                              "road_delay_percent")) != (2, 0, 0):
                 continue
@@ -17,12 +20,14 @@ def read_scenarios():
             if key in selected:
                 raise ValueError(f"Duplicate scenario {key}")
             selected[key] = row
+    # Перевіряємо наявність кожної з трьох комплектацій для всіх 17 розмірів парку.
     if set(selected) != {(n, l) for n in TRUCKS for l in LOADERS}:
         raise ValueError("Expected 17 truck counts × 3 loader counts")
     return selected
 
 
 def plot(rows, field, name, ylabel, detail=False):
+    """Побудова трьох кривих за вказаним стовпцем таблиці сценаріїв."""
     fig = plt.figure(figsize=(8.6, 5.8 if detail else 4.5))
     ax = fig.add_subplot()
     fig.subplots_adjust(left=.115, right=.975, top=.88, bottom=.135 if detail else .17)
@@ -32,6 +37,9 @@ def plot(rows, field, name, ylabel, detail=False):
     truck_axes(ax, ylabel)
     ax.set_ylim((0, 120) if detail else (1500, 5500))
     if detail:
+        # За однієї мехлопати очікування сягає майже 110 хв. На загальній шкалі
+        # малі значення для двох і трьох механізмів майже зливаються. Вставка
+        # повторює дві останні криві зі збільшеним масштабом без зміни даних.
         small = ax.inset_axes([.09, .53, .45, .37])
         for line in ax.lines[1:]:
             small.plot(*line.get_data(), color=line.get_color(), marker=line.get_marker(),

@@ -1,4 +1,4 @@
-"""Joint scale and road scenarios. Run with python src/analysis/plot_joint_conditions.py."""
+"""Спільний вплив зовнішнього навантаження вагової та дорожніх затримок."""
 import csv
 from plot_style import ROOT, TRUCKS, configure, plt, save
 from matplotlib.colors import LinearSegmentedColormap, CenteredNorm
@@ -12,21 +12,26 @@ PLAN = 4000
 
 
 def read_data():
+    """Добір 204 сценаріїв за двох мехлопат і двох точок розвантаження."""
     data = {}
     with (ROOT / "data/synthetic/scenario_summary.csv").open(encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
             if row["number_of_loaders"] != "2" or row["unload_points"] != "2":
                 continue
+            # Ключ містить чисельність парку, заданий рівень зовнішнього навантаження
+            # і верхню межу випадкової дорожньої затримки. Обидва відсотки є вхідними параметрами.
             key = tuple(int(row[k]) for k in ("number_of_trucks", "external_scale_load", "road_delay_percent"))
             if key in data:
                 raise ValueError(f"Duplicate scenario {key}")
             data[key] = float(row["total_tons"])
+    # Перевіряємо наявність кожного поєднання з 17 × 3 × 4 можливих.
     if set(data) != {(n, s, r) for n in TRUCKS for s in SCALE for r in ROAD}:
         raise ValueError("Expected the full 17 x 3 x 4 scenario grid")
     return data
 
 
 def differences(data):
+    """Відхилення тоннажу від базових умов за однакового розміру парку."""
     fig, axes = plt.subplots(3, 1, figsize=(9, 8.2), sharex=True, sharey=True)
     fig.subplots_adjust(left=.115, right=.97, bottom=.08, top=.875, hspace=.36)
     for ax, s in zip(axes, SCALE):
@@ -35,6 +40,8 @@ def differences(data):
         ax.set_axisbelow(True)
         ax.axhline(0, color="#657380", lw=1)
         for r in ROAD:
+            # База для кожного n своя. Віднімаємо тоннаж без обох зовнішніх впливів.
+            # Від’ємне значення означає меншу перевалку в дослідженому прогоні.
             y = [data[n, s, r] - data[n, 0, 0] for n in TRUCKS]
             ax.plot(TRUCKS, y, lw=1.65, ms=4,
                     label=f"{r} %")
@@ -49,11 +56,16 @@ def differences(data):
 
 
 def plan_grid(data):
+    """Порівняння дев’яти й десяти автомобілів відносно плану 4000 т."""
     fig, axes = plt.subplots(2, 1, figsize=(7.8, 5.85))
     fig.subplots_adjust(left=.165, right=.965, top=.84, bottom=.095, hspace=.45)
     cmap = LinearSegmentedColormap.from_list("margin", ["#b33917", "#fffaf3", "#006b72"])
+    # Симетрична шкала з центром у нулі однакова на обох панелях.
+    # Однаковому відхиленню в тоннах відповідає однаковий колір.
     span = max(abs(data[n, s, r] - PLAN) for n in (9, 10) for s in SCALE for r in ROAD)
     for ax, n in zip(axes, (9, 10)):
+        # Рядки задають рівень навантаження вагової, стовпці задають межу затримки.
+        # У клітинці показано різницю між змодельованим тоннажем і добовим планом.
         matrix = [[round(data[n, s, r] - PLAN, 1) for r in ROAD] for s in SCALE]
         ax.imshow(matrix, cmap=cmap, norm=CenteredNorm(halfrange=span), aspect="auto")
         ax.set_title(f"{n} автомобілів", loc="left", weight="bold", fontsize=12)
@@ -81,6 +93,8 @@ if __name__ == "__main__":
         writer = csv.writer(f)
         writer.writerow(["number_of_trucks", "number_of_loaders", "unload_points", "external_scale_load",
                          "road_delay_percent", "total_tons", "baseline_tons", "change_tons", "margin_4000_tons"])
+        # У таблиці зберігаємо обидві бази порівняння, щоб можна було перевірити
+        # кожну точку графіка й кожну клітинку теплової карти.
         for (n, s, r), q in sorted(data.items()):
             base = data[n, 0, 0]
             writer.writerow([n, 2, 2, s, r, q, base, round(q - base, 1), round(q - PLAN, 1)])

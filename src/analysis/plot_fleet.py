@@ -1,4 +1,4 @@
-"""Compare total daily throughput and throughput per assigned truck."""
+"""Добовий обсяг перевалки та середній виробіток одного автомобіля."""
 import csv
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -6,9 +6,12 @@ from plot_style import ROOT, TRUCKS, TRUCK_LABEL, COLORS, configure, plt, save
 
 
 def read_base():
+    """Відбір базових сценаріїв для парку від 4 до 20 автомобілів."""
     data = {}
     with (ROOT / "data/synthetic/scenario_summary.csv").open(encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
+            # Фіксуємо дві мехлопати й дві точки розвантаження. Сторонній потік
+            # на ваговій та додаткова дорожня затримка відсутні. Змінюється лише розмір парку.
             if tuple(int(row[k]) for k in ("number_of_loaders", "unload_points",
                                            "external_scale_load", "road_delay_percent")) != (2, 2, 0, 0):
                 continue
@@ -22,6 +25,10 @@ def read_base():
 
 
 def per_truck(q, n):
+    """Середній добовий тоннаж на один залучений автомобіль."""
+    # Ділимо загальний тоннаж q на всі n автомобілів, включно з тими,
+    # які частину доби очікували. Decimal дає змогу округлити результат
+    # до сотих за правилом округлення половини вгору.
     return (q / n).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
@@ -40,6 +47,8 @@ def main():
 
     fig, axes = plt.subplots(2, 1, figsize=(8.6, 6.1), sharex=True)
     fig.subplots_adjust(hspace=.36)
+    # Спільна вісь кількості машин дає змогу зіставити обсяг перевалки
+    # з виробітком на один автомобіль. Вертикальні шкали мають різні одиниці.
     panels = [
         ("Добовий обсяг перевалки", [data[n] for n in TRUCKS], "т/добу", (1500, 5700)),
         ("Середня продуктивність одного автомобіля", [per_truck(data[n], n) for n in TRUCKS],
@@ -51,6 +60,8 @@ def main():
         ax.set(ylabel=unit, ylim=limits, xticks=list(TRUCKS), xlim=(3.6, 20.5))
         ax.grid(True)
         ax.plot(TRUCKS, values, color=COLORS[i], marker=("o", "s")[i])
+        # Виділяємо початок ділянки насичення та найбільший парк у вибірці.
+        # Числа стосуються окремих добових прогонів.
         for n in (12, 20):
             value = values[n - TRUCKS.start]
             ax.scatter(n, value, s=65, color=COLORS[i], edgecolor="white", zorder=4)
