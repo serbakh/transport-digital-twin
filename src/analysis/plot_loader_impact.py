@@ -40,7 +40,7 @@ def plot(rows, field, name, ylabel, detail=False):
         small.set(xticks=list(range(4, 21, 2)), ylim=(0, None), xlim=(3.6, 20.4))
         small.tick_params(labelsize=9)
         small.grid(True)
-    save(fig, OUT / name)
+    save(fig, name)
 
 
 if __name__ == "__main__":

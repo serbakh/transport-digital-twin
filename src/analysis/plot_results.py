@@ -4,7 +4,6 @@ import pandas as pd
 from plot_style import ROOT, TON_LABEL, TRUCKS, configure, plt, save, truck_axes
 
 DATA_PATH = ROOT / "data/synthetic/scenario_summary.csv"
-PLOT_DIR = ROOT / "data/plots"
 ML_DIR = ROOT / "data/ml"
 
 BASE_NUMBER_OF_LOADERS = 2
@@ -81,7 +80,7 @@ def scenario_lines(name, series, ylabel, limits, title=None):
         ax.plot(rows.number_of_trucks, rows[column], label=label)
     ax.set_ylim(*limits)
     truck_axes(ax, ylabel, title)
-    save(fig, PLOT_DIR / name)
+    save(fig, name)
 
 
 def simulation_plots():
@@ -138,7 +137,7 @@ def learning_plots():
                 dx = -8 if x == 50 else -17
             ax.annotate(f"{y:.{precision}f}".replace(".", ","), (x, y), xytext=(dx, 9),
                         textcoords="offset points", ha="center", fontsize=10)
-        save(fig, ML_DIR / name)
+        save(fig, name)
 
 
 if __name__ == "__main__":

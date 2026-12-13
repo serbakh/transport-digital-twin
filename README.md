@@ -22,20 +22,13 @@ transport-digital-twin
 │   │     scenario_summary.csv
 │   │     trips_all_scenarios.csv
 │   │
-│   ├── ml
+│   └── ml
 │   │     ml_feature_importance.csv
 │   │     ml_learning_curve.csv
-│   │     ml_learning_mae.png
-│   │     ml_learning_bottleneck.png
 │   │     ml_model_metrics.csv
 │   │     resource_recommendations.csv
-│   │
-│   └── plots
-│         01_productivity_by_trucks.png
-│         02_average_waiting_times.png
-│         03_resource_utilization.png
-│         04_external_scale_load_effect.png
-│         05_road_delay_effect.png
+│
+├── figures       (11 графіків у форматах PNG і SVG)
 │
 ├── models
 │     total_tons_model.joblib
@@ -46,7 +39,7 @@ transport-digital-twin
 │   ├── simulation
 │   │     digital_twin.py
 │   │
-│   ├── ml
+│   └── ml
 │   │     train_model.py
 │   │     recommend_resources.py
 │   │
@@ -180,12 +173,7 @@ python src/analysis/plot_results.py
 
 Потребує наявності `data/ml/ml_learning_curve.csv` (формується на кроці 2).
 
-Будуть сформовані:
-
-```
-data/plots/       (5 графіків)
-data/ml/          (2 графіки learning curve)
-```
+Скрипт зберігає п’ять графіків перевалки та дві криві навчання у [figures](figures). Для всіх 11 графіків запустіть `python src/analysis/plot_all.py`.
 
 ---
 
@@ -225,9 +213,6 @@ python src/analysis/plot_all.py
 
 Скрипт відтворює 11 графіків у PNG (350 dpi) і SVG за збереженими даними. Він не запускає симуляцію та не навчає моделі.
 
-- [Показники перевалки](data/plots) за різної кількості автомобілів
-- [Криві навчання](data/ml) для прогнозування тоннажу та класифікації
-- [Кількість навантажувальних механізмів](figures/loader_impact) за 51 сценарієм
-- [Спільна дія зовнішніх умов](figures/joint_conditions) за 204 сценаріями
+[Усі графіки другого розділу](figures) зібрано в одній папці. Окремо збережено [вибірку з 51 сценарію](figures/loader_impact/scenarios.csv) і [вибірку з 204 сценаріїв](figures/joint_conditions/scenarios.csv).
 
 Оформлення задає [plot_style.py](src/analysis/plot_style.py). Для кожного поєднання умов добової моделі використано один збережений прогін.

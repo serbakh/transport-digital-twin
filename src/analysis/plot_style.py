@@ -39,7 +39,8 @@ def truck_axes(ax, ylabel, title=None):
               ncol=len(ax.lines), title=title, fontsize=10)
 
 
-def save(fig, target):
+def save(fig, name):
+    target = ROOT / "figures" / name
     target.parent.mkdir(parents=True, exist_ok=True)
     for ax in fig.axes:
         for panel in [ax, *ax.child_axes]:

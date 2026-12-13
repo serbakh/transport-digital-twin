@@ -45,7 +45,7 @@ def differences(data):
                title="Верхня межа додаткової дорожньої затримки", frameon=False)
     axes[-1].set_xlabel("Кількість автомобілів, од.")
     fig.supylabel("Зміна добового тоннажу порівняно з базовими умовами, т", x=.012, fontsize=11)
-    save(fig, OUT / "tonnage_change")
+    save(fig, "tonnage_change")
 
 
 def plan_grid(data):
@@ -70,7 +70,7 @@ def plan_grid(data):
     fig.text(.5, .925, "«+» перевищення плану, т       «−» недовиконання плану, т", ha="center")
     fig.supylabel("Задане зовнішнє навантаження вагової", fontsize=11, x=.022)
     fig.supxlabel("Верхня межа додаткової дорожньої затримки", fontsize=11, y=.01)
-    save(fig, OUT / "plan_margin")
+    save(fig, "plan_margin")
 
 
 if __name__ == "__main__":
