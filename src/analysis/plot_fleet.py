@@ -67,7 +67,7 @@ def main():
             ax.scatter(n, value, s=65, color=COLORS[i], edgecolor="white", zorder=4)
             ax.annotate(str(value).replace(".", ","), (n, value),
                         xytext=(0, 18 if i else 10), textcoords="offset points", weight="bold",
-                        ha="center" if n == 12 else "right", color=COLORS[i],
+                        ha="center" if n == 12 else "right", color="black",
                         bbox=dict(facecolor="white", alpha=.92, edgecolor="none", pad=1))
     axes[-1].set_xlabel(TRUCK_LABEL)
     save(fig, "fleet_productivity")

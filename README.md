@@ -211,7 +211,7 @@ python src/analysis/plot_results.py
 python src/analysis/plot_all.py
 ```
 
-Скрипт відтворює 13 графіків у PNG (350 dpi) і SVG за збереженими даними. Він не запускає симуляцію та не навчає моделі.
+Скрипт відтворює 13 графіків у PNG (600 dpi) і SVG за збереженими даними. Він не запускає симуляцію та не навчає моделі.
 
 [Усі графіки другого розділу](figures) зібрано в одній папці. Окремо збережено [вибірку з 51 сценарію](figures/loader_impact/scenarios.csv) і [вибірку з 204 сценаріїв](figures/joint_conditions/scenarios.csv).
 

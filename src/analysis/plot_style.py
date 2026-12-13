@@ -22,12 +22,12 @@ def configure():
     plt.rcParams.update({
         "font.family": "DejaVu Sans", "font.size": 11,
         "figure.figsize": (8.6, 4.7), "figure.facecolor": "white",
-        "text.color": "#172f43", "axes.labelcolor": "#172f43",
-        "axes.labelpad": 7, "axes.edgecolor": "#647787",
+        "text.color": "black", "axes.labelcolor": "black",
+        "axes.labelpad": 7, "axes.edgecolor": "black",
         "axes.spines.top": False, "axes.spines.right": False,
         "axes.axisbelow": True, "grid.color": GRID_COLOR, "grid.linewidth": .7,
         "xtick.labelsize": 10, "ytick.labelsize": 10,
-        "xtick.color": "#31485a", "ytick.color": "#31485a",
+        "xtick.color": "black", "ytick.color": "black",
         "legend.frameon": False, "legend.columnspacing": 1.4,
         "lines.linewidth": 1.85, "lines.markersize": 5,
         "axes.prop_cycle": plt.cycler(color=COLORS, marker=["o", "s", "^", "D"],
@@ -55,9 +55,9 @@ def save(fig, name):
             if not panel.images:
                 panel.yaxis.set_major_formatter(FuncFormatter(
                     lambda x, _: f"{x:g}".replace(".", ",").replace("-", "−")))
-    # Для PNG задаємо 350 точок на дюйм. Дату вилучаємо з метаданих,
+    # Для PNG задаємо 600 точок на дюйм. Дату вилучаємо з метаданих,
     # щоб повторний експорт тих самих даних не змінював файл через час запуску.
     for ext in ("png", "svg"):
-        fig.savefig(target.with_suffix("." + ext), dpi=350, metadata={"Date": None},
+        fig.savefig(target.with_suffix("." + ext), dpi=600, metadata={"Date": None},
                     bbox_inches="tight", pad_inches=.13)
     plt.close(fig)

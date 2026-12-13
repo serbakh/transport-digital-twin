@@ -38,7 +38,7 @@ def differences(data):
         ax.set_title(f"Задане зовнішнє навантаження вагової {s} %", loc="left", fontsize=11, weight="bold")
         ax.grid(True)
         ax.set_axisbelow(True)
-        ax.axhline(0, color="#657380", lw=1)
+        ax.axhline(0, color="black", lw=1)
         for r in ROAD:
             # База для кожного n своя. Віднімаємо тоннаж без обох зовнішніх впливів.
             # Від’ємне значення означає меншу перевалку в дослідженому прогоні.
@@ -59,7 +59,7 @@ def plan_grid(data):
     """Порівняння дев’яти й десяти самоскидів відносно плану 4000 т."""
     fig, axes = plt.subplots(2, 1, figsize=(7.8, 5.85))
     fig.subplots_adjust(left=.165, right=.965, top=.84, bottom=.095, hspace=.45)
-    cmap = LinearSegmentedColormap.from_list("margin", ["#b33917", "#fffaf3", "#006b72"])
+    cmap = LinearSegmentedColormap.from_list("margin", ["#ed916f", "#fffaf3", "#57b6b9"])
     # Симетрична шкала з центром у нулі однакова на обох панелях.
     # Однаковому відхиленню в тоннах відповідає однаковий колір.
     span = max(abs(data[n, s, r] - PLAN) for n in (9, 10) for s in SCALE for r in ROAD)
@@ -77,7 +77,7 @@ def plan_grid(data):
             for j, v in enumerate(row):
                 ax.text(j, i, f"{v:+.1f}".replace(".", ",").replace("-", "−"),
                         ha="center", va="center", weight="bold", fontsize=13,
-                        color="white" if abs(v) > .63 * span else "#152e38")
+                        color="black")
     fig.suptitle("Відхилення від плану (4 000 т на добу)", fontsize=14, weight="bold", y=.987)
     fig.text(.5, .925, "«+» перевищення плану, т       «−» недовиконання плану, т", ha="center")
     fig.supylabel("Задане зовнішнє навантаження вагової", fontsize=11, x=.022)
