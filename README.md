@@ -28,7 +28,7 @@ transport-digital-twin
 │   │     ml_model_metrics.csv
 │   │     resource_recommendations.csv
 │
-├── figures       (12 графіків у форматах PNG і SVG)
+├── figures       (13 графіків у форматах PNG і SVG)
 │
 ├── models
 │     total_tons_model.joblib
@@ -173,7 +173,7 @@ python src/analysis/plot_results.py
 
 Потребує наявності `data/ml/ml_learning_curve.csv` (формується на кроці 2).
 
-Скрипт зберігає п’ять графіків перевалки та дві криві навчання у [figures](figures). Для всіх 12 графіків запустіть `python src/analysis/plot_all.py`.
+Скрипт зберігає п’ять графіків перевалки та дві криві навчання у [figures](figures). Для всіх 13 графіків запустіть `python src/analysis/plot_all.py`.
 
 ---
 
@@ -211,8 +211,10 @@ python src/analysis/plot_results.py
 python src/analysis/plot_all.py
 ```
 
-Скрипт відтворює 12 графіків у PNG (350 dpi) і SVG за збереженими даними. Він не запускає симуляцію та не навчає моделі.
+Скрипт відтворює 13 графіків у PNG (350 dpi) і SVG за збереженими даними. Він не запускає симуляцію та не навчає моделі.
 
 [Усі графіки другого розділу](figures) зібрано в одній папці. Окремо збережено [вибірку з 51 сценарію](figures/loader_impact/scenarios.csv) і [вибірку з 204 сценаріїв](figures/joint_conditions/scenarios.csv).
 
 Оформлення задає [plot_style.py](src/analysis/plot_style.py). Для кожного поєднання умов добової моделі використано один збережений прогін.
+
+[Перевірка прогнозного запасу за 9600 добовими прогонами](experiments/daily_reserve)
