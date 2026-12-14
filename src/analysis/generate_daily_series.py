@@ -3,7 +3,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import random
 import pandas as pd
-import repeat_daily as daily
+import daily_core as daily
 
 OUT = Path(__file__).resolve().parents[2] / "experiments/daily_series"
 TRAIN = list(range(1000, 1010))

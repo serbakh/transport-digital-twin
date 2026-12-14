@@ -7,7 +7,7 @@ from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_sco
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
-from repeat_daily import KEY, ROOT
+from daily_core import KEY, ROOT
 
 OUT = ROOT / "experiments/method_comparison"
 
